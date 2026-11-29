@@ -8,6 +8,7 @@ data class PadelCourt(
     val rating: Double? = null,
     val latitude: Double? = null,
     val longitude: Double? = null,
+    val zoom: Double = 18.0,
     val isIndoor: Boolean = false,
     val courtCount: Int = 1,
     val imageUri: String? = null
