@@ -84,7 +84,22 @@ class PadelCourtJSONStore(private val context: Context) : PadelCourtStore {
 
     private fun deserialize() {
         val jsonString = read(context, JSON_FILE)
-        padelCourts = gsonBuilder.fromJson(jsonString, listType)
+
+        if (jsonString.isBlank()) return
+
+        try {
+            val restored =
+                gsonBuilder.fromJson<ArrayList<PadelCourt>>(
+                    jsonString,
+                    listType
+                )
+
+            padelCourts = restored?.toMutableList()
+                ?: mutableListOf()
+
+        } catch (e: JsonParseException) {
+            Timber.e(e, "Cannot parse padel courts JSON")
+        }
     }
 
     private fun logAll() {
