@@ -38,6 +38,8 @@ class AddCourtActivity : AppCompatActivity() {
     private lateinit var latitudeInput: EditText
     private lateinit var longitudeInput: EditText
 
+    private var selectedZoom: Double = 18.0
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -113,6 +115,9 @@ class AddCourtActivity : AppCompatActivity() {
 
                         latitudeInput.setText(latitude.toString())
                         longitudeInput.setText(longitude.toString())
+                        selectedZoom = data.getDoubleExtra("zoom", 18.0)
+                            .takeIf { it.isFinite() && it in 3.0..20.0 }
+                            ?: 18.0
                     }
                 }
             }
@@ -146,6 +151,7 @@ class AddCourtActivity : AppCompatActivity() {
                     nameInput.text.toString().trim()
                 )
 
+                intent.putExtra("zoom", selectedZoom)
                 mapPicker.launch(intent)
             }
 
@@ -198,6 +204,8 @@ class AddCourtActivity : AppCompatActivity() {
         latitudeInput.setText(court.latitude?.toString().orEmpty())
 
         longitudeInput.setText(court.longitude?.toString().orEmpty())
+
+        selectedZoom = court.zoom.takeIf { it.isFinite() && it in 3.0..20.0 } ?: 18.0
 
         selectedImageUri = court.imageUri?.let {
             Uri.parse(it)
@@ -276,7 +284,8 @@ class AddCourtActivity : AppCompatActivity() {
                     isIndoor = indoorInput.isChecked,
                     imageUri = selectedImageUri?.toString(),
                     latitude = latitude,
-                    longitude = longitude
+                    longitude = longitude,
+                    zoom = selectedZoom
                 )
 
                 val saved = AppData.courts.create(newCourt)
@@ -298,7 +307,8 @@ class AddCourtActivity : AppCompatActivity() {
                     isIndoor = indoorInput.isChecked,
                     imageUri = selectedImageUri?.toString(),
                     latitude = latitude,
-                    longitude = longitude
+                    longitude = longitude,
+                    zoom = selectedZoom
                 )
 
                 val updated = AppData.courts.update(updatedCourt)
