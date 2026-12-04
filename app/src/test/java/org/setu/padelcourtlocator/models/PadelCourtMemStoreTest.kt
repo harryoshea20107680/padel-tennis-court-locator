@@ -16,10 +16,14 @@ class PadelCourtMemStoreTest {
     @Test
     fun createCourtAssignsUniqueId() {
         val first = store.create(
-            PadelCourt(name = "first padel court location")
+            PadelCourt(
+                name = "first padel court location",
+                address = "Waterford")
         )
         val second = store.create(
-            PadelCourt(name = "second padel court location")
+            PadelCourt(
+                name = "second padel court location",
+                address = "Waterford")
         )
 
         assertEquals(1L, first.id)
@@ -30,7 +34,10 @@ class PadelCourtMemStoreTest {
     @Test
     fun findCourtById() {
         val court = store.create(
-            PadelCourt(name = "test court")
+            PadelCourt(
+                name = "test court",
+                address = "Waterford"
+            )
         )
 
         val found = store.findOne(court.id)
@@ -41,7 +48,9 @@ class PadelCourtMemStoreTest {
     @Test
     fun updateExistingCourt() {
         val court = store.create(
-            PadelCourt(name = "current name")
+            PadelCourt(
+                name = "current name",
+                address = "Waterford")
         )
 
         val updated = court.copy(
@@ -63,7 +72,9 @@ class PadelCourtMemStoreTest {
     @Test
     fun deleteExistingCourt() {
         val court = store.create(
-            PadelCourt(name = "Galway Padel")
+            PadelCourt(
+                name = "Galway Padel",
+                address = "Waterford")
         )
 
         assertTrue(store.delete(court.id))
@@ -79,7 +90,8 @@ class PadelCourtMemStoreTest {
             store.update(
                 PadelCourt(
                     id = 999L,
-                    name = "Unknown"
+                    name = "Unknown",
+                    address = "Waterford"
                 )
             )
         )
@@ -113,4 +125,53 @@ class PadelCourtMemStoreTest {
         assertEquals(0.0, saved.longitude!!, 0.0001)
     }
 
+    @Test
+    fun updatePreservesImageLocationAndZoom() {
+        val original = store.create(
+            PadelCourt(
+                name = "Waterford Padel",
+                address = "Waterford",
+                imageUri = "content://test/image",
+                latitude = 52.245954,
+                longitude = -7.139539,
+                zoom = 16.0
+            )
+        )
+
+        val edited = original.copy(
+            name = "Waterford Padel Updated"
+        )
+
+        assertTrue(store.update(edited))
+
+        val saved = store.findOne(original.id)!!
+
+        assertEquals(
+            "Waterford Padel Updated",
+            saved.name
+        )
+
+        assertEquals(
+            "content://test/image",
+            saved.imageUri
+        )
+
+        assertEquals(
+            52.245954,
+            saved.latitude!!,
+            0.0001
+        )
+
+        assertEquals(
+            -7.139539,
+            saved.longitude!!,
+            0.0001
+        )
+
+        assertEquals(
+            16.0,
+            saved.zoom,
+            0.001
+        )
+    }
 }
