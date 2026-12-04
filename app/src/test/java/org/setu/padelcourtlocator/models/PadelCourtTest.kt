@@ -94,4 +94,48 @@ class PadelCourtTest {
         court.validate()
     }
 
+    @Test
+    fun courtJsonPreservesImageLocationAndZoom() {
+        val original = PadelCourt(
+            id = 1L,
+            name = "Waterford Padel",
+            address = "Waterford",
+            imageUri = "content://test/image",
+            latitude = 52.245954,
+            longitude = -7.139539,
+            zoom = 15.0
+        )
+
+        val courts = arrayListOf(original)
+
+        val json = gsonBuilder.toJson(courts, listType)
+
+        val restored =
+            gsonBuilder.fromJson<ArrayList<PadelCourt>>(
+                json,
+                listType
+            ).first()
+
+        assertEquals(original.name, restored.name)
+        assertEquals(original.address, restored.address)
+        assertEquals(original.imageUri, restored.imageUri)
+
+        assertEquals(
+            original.latitude!!,
+            restored.latitude!!,
+            0.0001
+        )
+
+        assertEquals(
+            original.longitude!!,
+            restored.longitude!!,
+            0.0001
+        )
+
+        assertEquals(
+            original.zoom,
+            restored.zoom,
+            0.001
+        )
+    }
 }
