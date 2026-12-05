@@ -1,17 +1,20 @@
 package org.setu.padelcourtlocator
 
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.util.BoundingBox
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
-import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.CopyrightOverlay
+import org.osmdroid.views.overlay.Marker
 import org.setu.padelcourtlocator.models.PadelCourt
 import timber.log.Timber
 
@@ -23,12 +26,21 @@ class MapListActivity : AppCompatActivity() {
     private lateinit var txtDescription: TextView
     private lateinit var imgCourt: ImageView
 
+    private lateinit var editButton: Button
+
     private var selectedCourt: PadelCourt? = null
+
+    // Refresh the map after returning from editing
+    private val editLauncher =
+        registerForActivityResult(
+            ActivityResultContracts.StartActivityForResult()
+        ) {
+            loadMarkers()
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Set the osmdroid user agent
         Configuration.getInstance().userAgentValue = packageName
 
         setContentView(R.layout.activity_map_list)
@@ -39,52 +51,104 @@ class MapListActivity : AppCompatActivity() {
         txtDescription = findViewById(R.id.mapDescText)
         imgCourt = findViewById(R.id.mapImageView)
 
-        // Editing will be implemented in a later step
-        findViewById<Button>(R.id.editSelectedButton)
-            .isEnabled = false
-
-        // Return to main menu
+        // Back to main menu
         findViewById<Button>(R.id.backToMainButton)
             .setOnClickListener {
                 finish()
             }
 
+        // Edit selected court
+        editButton = findViewById(R.id.editSelectedButton)
+        editButton.isEnabled = false
+
+        editButton.setOnClickListener {
+
+            val court = selectedCourt
+                ?: return@setOnClickListener
+
+            val intent = Intent(
+                this,
+                AddCourtActivity::class.java
+            ).putExtra(
+                AddCourtActivity.EXTRA_COURT_ID,
+                court.id
+            )
+
+            editLauncher.launch(intent)
+        }
+
         // Configure OpenStreetMap
         mapView.setTileSource(TileSourceFactory.MAPNIK)
         mapView.setMultiTouchControls(true)
 
-        // Display OpenStreetMap attribution
+        // Show map attribution
         mapView.overlays.add(CopyrightOverlay(this))
 
-        // Load saved court markers
         loadMarkers()
     }
 
     private fun loadMarkers() {
 
+        // Remember the selected court before refreshing
+        val selectedId = selectedCourt?.id
+
+        // Remove old markers to prevent duplicates
+        mapView.overlays.removeAll { it is Marker }
+
         val courts = AppData.courts.findAll()
 
-        var firstPoint: GeoPoint? = null
-
-        courts.forEach { court ->
+        // Only display courts with valid coordinates
+        val locatedCourts = courts.mapNotNull { court ->
 
             val lat = court.latitude
             val lon = court.longitude
 
-            // Skip courts without valid coordinates
-            if (lat == null || lon == null ||
-                !lat.isFinite() || !lon.isFinite() ||
-                lat !in -90.0..90.0 ||
-                lon !in -180.0..180.0) {
-                return@forEach
+            if (lat != null && lon != null &&
+                lat.isFinite() && lon.isFinite() &&
+                lat in -90.0..90.0 &&
+                lon in -180.0..180.0) {
+
+                court to GeoPoint(lat, lon)
+
+            } else {
+                null
+            }
+        }
+
+        // Handle empty court lists or missing locations
+        if (locatedCourts.isEmpty()) {
+
+            selectedCourt = null
+            editButton.isEnabled = false
+
+            if (courts.isEmpty()) {
+                txtTitle.text = "No courts found"
+                txtDescription.text =
+                    "Add a court from the main menu."
+            } else {
+                txtTitle.text = "No court locations found"
+                txtDescription.text =
+                    "Edit a court and choose its location."
             }
 
-            val position = GeoPoint(lat, lon)
+            imgCourt.setImageResource(
+                android.R.drawable.ic_menu_gallery
+            )
 
-            // Remember first valid court location
-            if (firstPoint == null) {
-                firstPoint = position
-            }
+            // Default location: Waterford
+            mapView.controller.setZoom(12.0)
+            mapView.controller.setCenter(
+                GeoPoint(52.245954, -7.139539)
+            )
+
+            mapView.invalidate()
+
+            Timber.i("MapListActivity: No court locations")
+            return
+        }
+
+        // Add a marker for each saved court location
+        locatedCourts.forEach { (court, position) ->
 
             val marker = Marker(mapView).apply {
                 this.position = position
@@ -97,12 +161,11 @@ class MapListActivity : AppCompatActivity() {
                 )
             }
 
-            // Handle marker selection
             marker.setOnMarkerClickListener { _, _ ->
 
                 selectedCourt = court
+                editButton.isEnabled = true
 
-                // Update selected court information
                 displayCourt(court)
 
                 Timber.d(
@@ -116,19 +179,55 @@ class MapListActivity : AppCompatActivity() {
             mapView.overlays.add(marker)
         }
 
-        // Centre on first court or default to Waterford
-        mapView.controller.setZoom(12.0)
+        // Automatically zoom to saved court locations
+        when (locatedCourts.size) {
 
-        if (firstPoint != null) {
-            mapView.controller.setCenter(firstPoint)
+            1 -> {
+                // Centre on the only court
+                mapView.controller.setZoom(15.0)
+                mapView.controller.setCenter(
+                    locatedCourts.first().second
+                )
+            }
+
+            else -> {
+                // Include all court markers on screen
+                val points = locatedCourts.map { it.second }
+
+                val boundingBox =
+                    BoundingBox.fromGeoPoints(points)
+
+                // Wait until the map layout is complete
+                mapView.post {
+                    val padding =
+                        (48 * resources.displayMetrics.density)
+                            .toInt()
+
+                    mapView.zoomToBoundingBox(
+                        boundingBox,
+                        false,
+                        padding
+                    )
+                }
+            }
+        }
+
+        // Restore the selection after editing
+        val updated = locatedCourts.firstOrNull {
+            it.first.id == selectedId
+        }?.first
+
+        if (updated != null) {
+            selectedCourt = updated
+            editButton.isEnabled = true
+            displayCourt(updated)
         } else {
-            mapView.controller.setCenter(
-                GeoPoint(52.245954, -7.139539)
-            )
+            selectedCourt = null
+            editButton.isEnabled = false
 
-            txtTitle.text = "No court locations found"
+            txtTitle.text = "Select a court"
             txtDescription.text =
-                "Add a court with a location to see it on the map."
+                "Tap a map marker to view court details."
 
             imgCourt.setImageResource(
                 android.R.drawable.ic_menu_gallery
@@ -141,7 +240,6 @@ class MapListActivity : AppCompatActivity() {
     private fun displayCourt(court: PadelCourt) {
 
         txtTitle.text = court.name
-
         txtDescription.text = court.address
 
         val imageUri = court.imageUri
