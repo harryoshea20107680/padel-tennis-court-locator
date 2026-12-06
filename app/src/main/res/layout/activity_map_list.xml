@@ -29,6 +29,7 @@
         android:textSize="22sp"
         android:textStyle="bold"
         app:layout_constraintTop_toBottomOf="@id/mapList"
+        app:layout_constraintBottom_toTopOf="@id/mapDescText"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
@@ -43,6 +44,7 @@
         android:text="Tap a map marker to view court details."
         android:textSize="16sp"
         app:layout_constraintTop_toBottomOf="@id/mapTitleText"
+        app:layout_constraintBottom_toTopOf="@id/mapImageView"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
@@ -57,7 +59,7 @@
         android:layout_marginBottom="8dp"
         android:contentDescription="Selected court image"
         android:scaleType="centerCrop"
-        android:src="@android:drawable/ic_menu_gallery"
+        android:visibility="gone"
         app:layout_constraintTop_toBottomOf="@id/mapDescText"
         app:layout_constraintBottom_toTopOf="@id/editSelectedButton"
         app:layout_constraintStart_toStartOf="parent"
@@ -73,6 +75,8 @@
         android:layout_marginBottom="8dp"
         android:text="Edit Selected Court"
         android:enabled="false"
+        app:layout_constraintTop_toBottomOf="@id/mapImageView"
+        app:layout_goneMarginTop="12dp"
         app:layout_constraintBottom_toTopOf="@id/backToMainButton"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
@@ -86,6 +90,7 @@
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="16dp"
         android:text="Back to Main Menu"
+        app:layout_constraintTop_toBottomOf="@id/editSelectedButton"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />

@@ -5,6 +5,7 @@ import org.setu.padelcourtlocator.views.court.CourtView
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
@@ -18,6 +19,7 @@ import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.CopyrightOverlay
 import org.osmdroid.views.overlay.Marker
 import org.setu.padelcourtlocator.models.PadelCourt
+import timber.log.Timber
 
 class MapListView : AppCompatActivity() {
 
@@ -114,18 +116,31 @@ class MapListView : AppCompatActivity() {
         txtTitle.text = court.name
         txtDescription.text = court.address
 
-        val imageUri = court.imageUri
+        showCourtImage(court.imageUri)
+    }
+
+    private fun showCourtImage(imageUri: String?) {
+        // Clear any previous selection, including its reserved layout space.
+        imgCourt.setImageDrawable(null)
+        imgCourt.visibility = View.GONE
+
         if (!imageUri.isNullOrBlank()) {
-            imgCourt.setImageURI(Uri.parse(imageUri))
-        } else {
-            imgCourt.setImageResource(android.R.drawable.ic_menu_gallery)
+            try {
+                imgCourt.setImageURI(Uri.parse(imageUri))
+                if (imgCourt.drawable != null) {
+                    imgCourt.visibility = View.VISIBLE
+                }
+            } catch (e: RuntimeException) {
+                imgCourt.setImageDrawable(null)
+                Timber.w(e, "Unable to display selected court image")
+            }
         }
     }
 
     fun showEmptyState(title: String, description: String) {
         txtTitle.text = title
         txtDescription.text = description
-        imgCourt.setImageResource(android.R.drawable.ic_menu_gallery)
+        showCourtImage(null)
     }
 
     fun setEditEnabled(enabled: Boolean) {
