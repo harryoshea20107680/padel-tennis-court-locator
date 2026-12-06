@@ -17,7 +17,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.PadelCourtLocator">
         <activity
-            android:name=".AddCourtActivity"
+            android:name=".CourtView"
             android:exported="false" />
         <activity
             android:name=".ViewCourtsActivity"

@@ -157,11 +157,11 @@ private fun editCourt(court: PadelCourt) {
 
         val intent = Intent(
             this,
-            AddCourtActivity::class.java
+            CourtView::class.java
         )
 
         intent.putExtra(
-            AddCourtActivity.EXTRA_COURT_ID,
+            CourtView.EXTRA_COURT_ID,
             court.id
         )
 

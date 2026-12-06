@@ -68,9 +68,9 @@ class MapListActivity : AppCompatActivity() {
 
             val intent = Intent(
                 this,
-                AddCourtActivity::class.java
+                CourtView::class.java
             ).putExtra(
-                AddCourtActivity.EXTRA_COURT_ID,
+                CourtView.EXTRA_COURT_ID,
                 court.id
             )
 

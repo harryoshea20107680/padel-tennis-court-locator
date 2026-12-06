@@ -50,7 +50,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.addCourtButton)
             .setOnClickListener {
                 startActivity(
-                    Intent(this, AddCourtActivity::class.java)
+                    Intent(this, CourtView::class.java)
                 )
             }
 
