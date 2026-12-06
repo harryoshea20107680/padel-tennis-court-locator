@@ -36,7 +36,7 @@
             android:name=".MapPickerView"
             android:exported="false" />
         <activity
-            android:name=".MapListActivity"
+            android:name=".MapListView"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
     </application>
