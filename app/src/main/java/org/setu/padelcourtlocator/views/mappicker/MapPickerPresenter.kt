@@ -1,5 +1,6 @@
-package org.setu.padelcourtlocator
+package org.setu.padelcourtlocator.views.mappicker
 
+import org.setu.padelcourtlocator.main.AppData
 import org.setu.padelcourtlocator.models.CourtLocation
 
 class MapPickerPresenter(private val view: MapPickerView) {

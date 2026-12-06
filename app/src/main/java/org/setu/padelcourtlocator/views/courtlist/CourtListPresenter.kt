@@ -1,5 +1,6 @@
-package org.setu.padelcourtlocator
+package org.setu.padelcourtlocator.views.courtlist
 
+import org.setu.padelcourtlocator.main.AppData
 import org.setu.padelcourtlocator.models.PadelCourt
 import timber.log.Timber
 

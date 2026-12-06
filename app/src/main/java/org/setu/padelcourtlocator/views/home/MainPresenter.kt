@@ -1,5 +1,6 @@
-package org.setu.padelcourtlocator
+package org.setu.padelcourtlocator.views.home
 
+import org.setu.padelcourtlocator.main.AppData
 class MainPresenter(private val view: MainView) {
 
     fun doRefreshCourtCount() {

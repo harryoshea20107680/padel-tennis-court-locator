@@ -1,5 +1,9 @@
-package org.setu.padelcourtlocator
+package org.setu.padelcourtlocator.views.home
 
+import org.setu.padelcourtlocator.R
+import org.setu.padelcourtlocator.views.court.CourtView
+import org.setu.padelcourtlocator.views.courtlist.CourtListView
+import org.setu.padelcourtlocator.views.maplist.MapListView
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Button

@@ -1,5 +1,7 @@
-package org.setu.padelcourtlocator
+package org.setu.padelcourtlocator.views.court
 
+import org.setu.padelcourtlocator.R
+import org.setu.padelcourtlocator.views.mappicker.MapPickerView
 import android.os.Bundle
 import android.widget.Button
 import android.widget.CheckBox

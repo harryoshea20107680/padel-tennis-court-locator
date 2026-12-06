@@ -1,5 +1,6 @@
-package org.setu.padelcourtlocator
+package org.setu.padelcourtlocator.views.courtlist
 
+import org.setu.padelcourtlocator.R
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup

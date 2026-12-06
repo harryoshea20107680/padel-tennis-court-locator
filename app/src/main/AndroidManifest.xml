@@ -7,7 +7,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
-        android:name=".MainApp"
+        android:name=".main.MainApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -17,13 +17,13 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.PadelCourtLocator">
         <activity
-            android:name=".CourtView"
+            android:name=".views.court.CourtView"
             android:exported="false" />
         <activity
-            android:name=".CourtListView"
+            android:name=".views.courtlist.CourtListView"
             android:exported="false" />
         <activity
-            android:name=".MainView"
+            android:name=".views.home.MainView"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -33,10 +33,10 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".MapPickerView"
+            android:name=".views.mappicker.MapPickerView"
             android:exported="false" />
         <activity
-            android:name=".MapListView"
+            android:name=".views.maplist.MapListView"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
     </application>
