@@ -23,7 +23,7 @@
             android:name=".CourtListView"
             android:exported="false" />
         <activity
-            android:name=".MainActivity"
+            android:name=".MainView"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
