@@ -4,9 +4,13 @@ import org.setu.padelcourtlocator.R
 import org.setu.padelcourtlocator.views.court.CourtView
 import org.setu.padelcourtlocator.views.courtlist.CourtListView
 import org.setu.padelcourtlocator.views.maplist.MapListView
+import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
+import android.widget.ProgressBar
+import android.widget.Toast
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -61,12 +65,58 @@ class MainView : AppCompatActivity() {
                 presenter.doViewMap()
             }
 
+        findViewById<Button>(R.id.backupCourtsButton)
+            .setOnClickListener { presenter.doRequestBackup() }
+
+        findViewById<Button>(R.id.restoreCourtsButton)
+            .setOnClickListener { presenter.doRequestRestore() }
     }
 
     override fun onResume() {
         super.onResume()
 
-        presenter.doRefreshCourtCount()
+        presenter.doResume()
+    }
+
+    override fun onPause() {
+        presenter.doPause()
+        super.onPause()
+    }
+
+    fun showCloudBusy(message: String?) {
+        val busy = message != null
+        listOf(R.id.addCourtButton, R.id.viewCourtsButton, R.id.viewMapButton,
+            R.id.backupCourtsButton, R.id.restoreCourtsButton).forEach { id ->
+            findViewById<Button>(id).isEnabled = !busy
+        }
+        findViewById<ProgressBar>(R.id.cloudProgress).visibility =
+            if (busy) View.VISIBLE else View.GONE
+        findViewById<TextView>(R.id.cloudStatusText).apply {
+            text = message.orEmpty()
+            visibility = if (busy) View.VISIBLE else View.GONE
+        }
+    }
+
+    fun showBackupConfirmation() {
+        AlertDialog.Builder(this)
+            .setTitle("Back up courts?")
+            .setMessage("Upload your saved courts and images. This replaces any previous cloud backup, including when you have no saved courts.")
+            .setPositiveButton("Back up") { _, _ -> presenter.doBackupCourts() }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    fun showRestoreConfirmation() {
+        AlertDialog.Builder(this)
+            .setTitle("Restore courts?")
+            .setMessage("Replace all local courts and their image references with your cloud backup? Unsaved-to-cloud changes will be lost.")
+            .setPositiveButton("Restore") { _, _ -> presenter.doRestoreCourts() }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    fun showMessage(message: String) {
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
 
     fun showCourtCount(count: Int) {
