@@ -10,6 +10,7 @@ import android.widget.NumberPicker
 import android.widget.TextView
 import android.widget.Toast
 import android.widget.ImageView
+import android.view.View
 import android.net.Uri
 import android.content.Intent
 import androidx.activity.enableEdgeToEdge
@@ -18,6 +19,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import org.setu.padelcourtlocator.models.PadelCourt
+import timber.log.Timber
 
 class CourtView : AppCompatActivity() {
 
@@ -161,12 +163,22 @@ class CourtView : AppCompatActivity() {
     }
 
     fun showImage(imageUri: String?) {
+        imagePreview.setImageDrawable(null)
+        imagePreview.visibility = View.GONE
+
         if (!imageUri.isNullOrBlank()) {
-            imagePreview.setImageURI(Uri.parse(imageUri))
-        } else {
-            imagePreview.setImageResource(
-                android.R.drawable.ic_menu_gallery
-            )
+            try {
+                imagePreview.setImageURI(Uri.parse(imageUri))
+                if (imagePreview.drawable != null) {
+                    imagePreview.visibility = View.VISIBLE
+                } else {
+                    showMessage("Unable to display court image")
+                }
+            } catch (e: RuntimeException) {
+                imagePreview.setImageDrawable(null)
+                Timber.w(e, "Unable to display court image")
+                showMessage("Unable to display court image")
+            }
         }
     }
 
