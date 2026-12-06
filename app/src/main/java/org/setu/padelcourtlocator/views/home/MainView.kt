@@ -6,9 +6,11 @@ import org.setu.padelcourtlocator.views.courtlist.CourtListView
 import org.setu.padelcourtlocator.views.maplist.MapListView
 import android.app.AlertDialog
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
+import android.widget.ImageButton
 import android.widget.ProgressBar
 import android.widget.Toast
 import android.widget.TextView
@@ -70,11 +72,16 @@ class MainView : AppCompatActivity() {
 
         findViewById<Button>(R.id.restoreCourtsButton)
             .setOnClickListener { presenter.doRequestRestore() }
+
+        findViewById<ImageButton>(R.id.themeToggleButton)
+            .setOnClickListener { presenter.doToggleTheme(isDarkTheme()) }
+        showThemeToggle()
     }
 
     override fun onResume() {
         super.onResume()
 
+        showThemeToggle()
         presenter.doResume()
     }
 
@@ -83,12 +90,29 @@ class MainView : AppCompatActivity() {
         super.onPause()
     }
 
+    private fun isDarkTheme(): Boolean {
+        return resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
+            Configuration.UI_MODE_NIGHT_YES
+    }
+
+    private fun showThemeToggle() {
+        val dark = isDarkTheme()
+        findViewById<ImageButton>(R.id.themeToggleButton).apply {
+            setImageResource(if (dark) R.drawable.ic_theme_sun else R.drawable.ic_theme_moon)
+            contentDescription = getString(
+                if (dark) R.string.switch_to_light_mode else R.string.switch_to_dark_mode
+            )
+            tooltipText = contentDescription
+        }
+    }
+
     fun showCloudBusy(message: String?) {
         val busy = message != null
         listOf(R.id.addCourtButton, R.id.viewCourtsButton, R.id.viewMapButton,
             R.id.backupCourtsButton, R.id.restoreCourtsButton).forEach { id ->
             findViewById<Button>(id).isEnabled = !busy
         }
+        findViewById<ImageButton>(R.id.themeToggleButton).isEnabled = !busy
         findViewById<ProgressBar>(R.id.cloudProgress).visibility =
             if (busy) View.VISIBLE else View.GONE
         findViewById<TextView>(R.id.cloudStatusText).apply {

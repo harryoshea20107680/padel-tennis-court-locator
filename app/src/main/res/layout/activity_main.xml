@@ -1,93 +1,114 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
+    android:orientation="vertical"
     android:padding="24dp">
 
-    <LinearLayout
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:gravity="center">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
 
-        <TextView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Padel Court Locator"
-            android:textSize="30sp"
-            android:textStyle="bold"
-            android:gravity="center"/>
+            android:orientation="vertical"
+            android:gravity="center">
 
-        <TextView
-            android:id="@+id/courtCountText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Courts added: 0"
-            android:textSize="16sp"
-            android:gravity="center"
-            android:layout_marginTop="16dp"/>
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Padel Court Locator"
+                android:textSize="30sp"
+                android:textStyle="bold"
+                android:gravity="center"/>
 
-        <Button
-            android:id="@+id/addCourtButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Add Court"
-            android:layout_marginTop="24dp"/>
+            <TextView
+                android:id="@+id/courtCountText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Courts added: 0"
+                android:textSize="16sp"
+                android:gravity="center"
+                android:layout_marginTop="16dp"/>
 
-        <Button
-            android:id="@+id/viewCourtsButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="View Courts"
-            android:layout_marginTop="12dp"/>
+            <Button
+                android:id="@+id/addCourtButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Add Court"
+                android:layout_marginTop="24dp"/>
 
-        <Button
-            android:id="@+id/viewMapButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="View Map" />
+            <Button
+                android:id="@+id/viewCourtsButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="View Courts"
+                android:layout_marginTop="12dp"/>
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Cloud Storage"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:gravity="center"
-            android:layout_marginTop="24dp" />
+            <Button
+                android:id="@+id/viewMapButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="View Map" />
 
-        <Button
-            android:id="@+id/backupCourtsButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Back Up Courts to Cloud"
-            android:layout_marginTop="12dp" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Cloud Storage"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:layout_marginTop="24dp" />
 
-        <Button
-            android:id="@+id/restoreCourtsButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Restore Courts from Cloud"
-            android:layout_marginTop="12dp" />
+            <Button
+                android:id="@+id/backupCourtsButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Back Up Courts to Cloud"
+                android:layout_marginTop="12dp" />
 
-        <ProgressBar
-            android:id="@+id/cloudProgress"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:visibility="gone" />
+            <Button
+                android:id="@+id/restoreCourtsButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Restore Courts from Cloud"
+                android:layout_marginTop="12dp" />
 
-        <TextView
-            android:id="@+id/cloudStatusText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:layout_marginTop="8dp"
-            android:accessibilityLiveRegion="polite"
-            android:visibility="gone" />
-    </LinearLayout>
-</ScrollView>
+            <ProgressBar
+                android:id="@+id/cloudProgress"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/cloudStatusText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:layout_marginTop="8dp"
+                android:accessibilityLiveRegion="polite"
+                android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
+
+    <ImageButton
+        android:id="@+id/themeToggleButton"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="end"
+        android:layout_marginTop="4dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:padding="12dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_theme_moon"
+        android:tint="?attr/colorOnSurface"
+        android:contentDescription="@string/switch_to_dark_mode" />
+
+</LinearLayout>
