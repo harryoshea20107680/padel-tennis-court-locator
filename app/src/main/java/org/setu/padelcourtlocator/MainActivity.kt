@@ -61,6 +61,13 @@ class MainActivity : AppCompatActivity() {
                 )
             }
 
+        findViewById<Button>(R.id.viewMapButton)
+            .setOnClickListener {
+                startActivity(
+                    Intent(this, MapListActivity::class.java)
+                )
+            }
+
     }
 
     override fun onResume() {
