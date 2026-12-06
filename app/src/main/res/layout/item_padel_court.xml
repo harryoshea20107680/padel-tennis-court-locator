@@ -17,7 +17,7 @@
         android:scaleType="centerCrop"
         android:adjustViewBounds="true"
         android:contentDescription="Court image"
-        android:src="@android:drawable/ic_menu_gallery" />
+        android:visibility="gone" />
 
     <TextView
         android:id="@+id/courtNameText"

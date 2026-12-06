@@ -56,16 +56,23 @@ class PadelCourtAdapter(
     ) {
         val court = courts[position]
 
-        val imageUri = court.imageUri?.let {
-            Uri.parse(it)
-        }
+        // Reset recycled rows before attempting to load the current court image.
+        holder.courtImage.apply {
+            setImageDrawable(null)
+            visibility = View.GONE
 
-        if (imageUri != null) {
-            holder.courtImage.setImageURI(imageUri)
-        } else {
-            holder.courtImage.setImageResource(
-                android.R.drawable.ic_menu_gallery
-            )
+            val imageUri = court.imageUri
+            if (!imageUri.isNullOrBlank()) {
+                try {
+                    setImageURI(Uri.parse(imageUri))
+                    if (drawable != null) {
+                        visibility = View.VISIBLE
+                    }
+                } catch (e: RuntimeException) {
+                    setImageDrawable(null)
+                    Timber.w(e, "Unable to display court image: id=%d", court.id)
+                }
+            }
         }
 
         holder.nameText.text = court.name

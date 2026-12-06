@@ -3,6 +3,7 @@ package org.setu.padelcourtlocator.views.home
 import android.os.Handler
 import android.os.Looper
 import org.setu.padelcourtlocator.helpers.BackupHelpers
+import org.setu.padelcourtlocator.helpers.ThemePreferences
 import org.setu.padelcourtlocator.main.AppData
 import timber.log.Timber
 import java.util.concurrent.Executors
@@ -63,6 +64,12 @@ class MainPresenter(private val view: MainView) {
 
     fun doViewMap() {
         if (busyMessage == null) view.navigateToMap()
+    }
+
+    fun doToggleTheme(isDark: Boolean) {
+        if (busyMessage == null) {
+            ThemePreferences.setDarkMode(view.applicationContext, !isDark)
+        }
     }
 
     fun doRequestBackup() {
