@@ -16,6 +16,7 @@ The current app supports:
 - **Select court locations** using OpenStreetMap and save the coordinates and zoom.
 - **Browse courts on a map** with selectable markers, court details, and direct access to editing.
 - **Validate court input** before creating or updating a court.
+- **Switch between light and dark modes** using an in-app theme toggle, with preferences saved across app restarts.
 - **Back up and restore courts and images** using Cloud Storage for Firebase, while retaining local JSON persistence.
 
 
@@ -78,7 +79,8 @@ app/src/main/
 │   │   └── PadelCourtFirebaseStore.kt
 │   ├── helpers/
 │   │   ├── FileHelpers.kt
-│   │   └── BackupHelpers.kt
+│   │   ├── BackupHelpers.kt
+│   │   └── ThemePreferences.kt
 │   └── views/
 │       ├── home/ (MainView, MainPresenter)
 │       ├── court/ (CourtView, CourtPresenter)
