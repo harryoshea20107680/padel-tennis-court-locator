@@ -20,7 +20,7 @@
             android:name=".CourtView"
             android:exported="false" />
         <activity
-            android:name=".ViewCourtsActivity"
+            android:name=".CourtListView"
             android:exported="false" />
         <activity
             android:name=".MainActivity"
