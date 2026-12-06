@@ -16,6 +16,8 @@ class PadelCourtMemStore : PadelCourtStore {
     override fun create(court: PadelCourt): PadelCourt {
         court.validate()
 
+        // Restored records may already use sequential IDs.
+        while (courts.any { it.id == nextId }) nextId++
         val newCourt = court.copy(id = nextId++)
         courts.add(newCourt)
         return newCourt
@@ -34,6 +36,17 @@ class PadelCourtMemStore : PadelCourtStore {
 
         courts[index] = court
         return true
+    }
+
+    override fun replaceAll(courts: List<PadelCourt>) {
+        val snapshot = courts.toList()
+        require(snapshot.map { it.id }.distinct().size == snapshot.size) {
+            "Court IDs must be unique."
+        }
+        snapshot.forEach { it.validate() }
+        this.courts.clear()
+        this.courts.addAll(snapshot)
+        nextId = 1L
     }
 
     override fun delete(id: Long): Boolean {

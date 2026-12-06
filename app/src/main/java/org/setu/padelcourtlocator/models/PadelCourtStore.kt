@@ -11,4 +11,7 @@ interface PadelCourtStore {
     fun update(court: PadelCourt): Boolean
 
     fun delete(id: Long): Boolean
+
+    // Replace the collection only after all restored records have been validated.
+    fun replaceAll(courts: List<PadelCourt>)
 }

@@ -2,6 +2,7 @@ package org.setu.padelcourtlocator.main
 
 import android.app.Application
 import org.setu.padelcourtlocator.models.PadelCourtJSONStore
+import org.setu.padelcourtlocator.models.PadelCourtFirebaseStore
 import timber.log.Timber
 
 class MainApp : Application() {
@@ -10,6 +11,7 @@ class MainApp : Application() {
         super.onCreate()
         Timber.plant(Timber.DebugTree())
         AppData.courts = PadelCourtJSONStore(applicationContext)
+        AppData.cloudStore = PadelCourtFirebaseStore(applicationContext)
         Timber.i("Padel Court Locator started")
     }
 }
