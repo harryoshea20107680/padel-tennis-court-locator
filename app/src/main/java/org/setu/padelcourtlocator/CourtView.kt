@@ -183,7 +183,7 @@ class CourtView : AppCompatActivity() {
         longitude: Double?,
         zoom: Double
     ) {
-        val intent = Intent(this, MapPickerActivity::class.java)
+        val intent = Intent(this, MapPickerView::class.java)
 
         if (latitude != null && longitude != null) {
             intent.putExtra("latitude", latitude)

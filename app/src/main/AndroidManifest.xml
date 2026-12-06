@@ -33,7 +33,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".MapPickerActivity"
+            android:name=".MapPickerView"
             android:exported="false" />
         <activity
             android:name=".MapListActivity"
