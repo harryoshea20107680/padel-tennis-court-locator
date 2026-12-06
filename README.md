@@ -148,29 +148,3 @@ Storage rules allow an authenticated user to read and create/update only their o
 - `MainView` displays progress, disables navigation while an operation is in progress, and renders completion/error feedback. The Presenter retains operation state across Activity recreation within the same process. Temporary ZIP files are removed after the operation finishes.
 
 This design reuses the existing Gson schema and store abstraction. Firebase transfer operations are asynchronous, so the cloud store is kept separate from the synchronous CRUD interface. Views do not call Firebase directly.
-
-### Verification procedure
-
-Run the build and JVM unit tests:
-
-```bash
-./gradlew assembleDebug testDebugUnitTest
-```
-
-`BackupHelpersTest` covers archive creation; `RestoreHelpersTest` covers restoration and rejection of invalid backups. For live Firebase verification on an emulator or device:
-
-1. Create courts with and without images and include a mapped location.
-2. Back up the courts. Check the anonymous user and ZIP object in the Firebase Console; inspect the archive contents.
-3. Edit or delete a local court, then restore. Verify the original IDs, details, images, map coordinates and count return.
-4. Restart the app and confirm that the restored records and images persist. Back up again to verify restored image files can be read.
-5. Cancel a confirmation and attempt a restore without network access; confirm that existing local data is not replaced on failure.
-6. Rotate the device during an operation and verify that progress and completion feedback remain consistent. Recheck offline CRUD, search and map navigation.
-
-These are verification steps, not a record of successful test execution. Live results depend on the configured Firebase project and device.
-
-### Limitations
-
-- Backups are manual snapshots, not automatic synchronisation. A new backup replaces the previous one; restoring replaces local records, including when the backup contains no courts.
-- Anonymous identity is tied to the app installation; clearing app data or reinstalling may make an earlier backup inaccessible. Cross-device account recovery is not implemented.
-- Operations are not guaranteed to resume after process termination. Old restored image directories may accumulate; automatic cleanup is not implemented to avoid deleting files still referenced by local records.
-- The 50 MiB cap is per backup, not a spending limit. Cloud Storage requires a billing-enabled Firebase project.
