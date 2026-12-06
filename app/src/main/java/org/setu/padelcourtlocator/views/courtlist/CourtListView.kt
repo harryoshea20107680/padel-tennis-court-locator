@@ -1,5 +1,7 @@
-package org.setu.padelcourtlocator
+package org.setu.padelcourtlocator.views.courtlist
 
+import org.setu.padelcourtlocator.R
+import org.setu.padelcourtlocator.views.court.CourtView
 import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
@@ -13,16 +15,15 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import org.setu.padelcourtlocator.models.PadelCourt
-import timber.log.Timber
 import androidx.appcompat.widget.SearchView
 
-class ViewCourtsActivity : AppCompatActivity() {
+class CourtListView : AppCompatActivity() {
 
     private lateinit var recyclerView: RecyclerView
     private lateinit var adapter: PadelCourtAdapter
     private lateinit var emptyText: TextView
     private lateinit var countText: TextView
-    private var searchQuery = ""
+    private lateinit var presenter: CourtListPresenter
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,20 +57,22 @@ class ViewCourtsActivity : AppCompatActivity() {
         emptyText = findViewById(R.id.emptyCourtsText)
         countText = findViewById(R.id.courtsCountText)
 
+        presenter = CourtListPresenter(this)
+
         // Configure adapter with listener
         adapter = PadelCourtAdapter(
-            courts = AppData.courts.findAll(),
+            courts = emptyList(),
 
             listener = object : OnCourtListener {
 
                 override fun onCourtClick(court: PadelCourt) {
-                    editCourt(court)
+                    presenter.doSelectCourt(court)
                 }
 
                 override fun onCourtLongClick(
                     court: PadelCourt
                 ): Boolean {
-                    confirmDelete(court)
+                    presenter.doRequestDelete(court)
                     return true
                 }
             }
@@ -87,14 +90,12 @@ class ViewCourtsActivity : AppCompatActivity() {
             object : SearchView.OnQueryTextListener {
 
                 override fun onQueryTextSubmit(query: String?): Boolean {
-                    searchQuery = query.orEmpty()
-                    displayCourts()
+                    presenter.doSearch(query.orEmpty())
                     return true
                 }
 
                 override fun onQueryTextChange(newText: String?): Boolean {
-                    searchQuery = newText.orEmpty()
-                    displayCourts()
+                    presenter.doSearch(newText.orEmpty())
                     return true
                 }
             }
@@ -103,109 +104,58 @@ class ViewCourtsActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.backToMenuButton)
             .setOnClickListener {
-                finish()
+                presenter.doBack()
             }
     }
 
     override fun onResume() {
         super.onResume()
 
-        if (::adapter.isInitialized) {
-            displayCourts()
+        if (::presenter.isInitialized) {
+            presenter.doLoadCourts()
         }
     }
 
-    private fun displayCourts() {
+    fun showCourts(courts: List<PadelCourt>) {
+        adapter.updateCourts(courts)
+    }
 
-        val allCourts = AppData.courts.findAll()
+    fun showCourtCount(message: String) {
+        countText.text = message
+    }
 
-        val filteredCourts = allCourts.filter {
-            it.name.contains(searchQuery.trim(), ignoreCase = true)
-        }
-
-        adapter.updateCourts(filteredCourts)
-
-        if (searchQuery.isBlank()) {
-            countText.text = "Saved courts: ${allCourts.size}"
-        } else {
-            countText.text =
-                "Courts matching $searchQuery : ${filteredCourts.size} of ${allCourts.size} saved courts"
-        }
-
-        if (filteredCourts.isEmpty()) {
-
-            emptyText.text = if (allCourts.isEmpty()) {
-                "No courts saved."
-            } else {
-                "No courts saved matching $searchQuery"
-            }
-
+    fun showEmptyState(message: String?) {
+        if (message != null) {
+            emptyText.text = message
             emptyText.visibility = View.VISIBLE
             recyclerView.visibility = View.GONE
-
         } else {
             emptyText.visibility = View.GONE
             recyclerView.visibility = View.VISIBLE
         }
     }
 
-private fun editCourt(court: PadelCourt) {
-        Timber.d(
-            "Opening court editor: id=%d",
-            court.id
-        )
-
-        val intent = Intent(
-            this,
-            AddCourtActivity::class.java
-        )
-
-        intent.putExtra(
-            AddCourtActivity.EXTRA_COURT_ID,
-            court.id
-        )
+    fun navigateToCourt(id: Long) {
+        val intent = Intent(this, CourtView::class.java)
+            .putExtra(CourtView.EXTRA_COURT_ID, id)
 
         startActivity(intent)
     }
 
-    private fun confirmDelete(court: PadelCourt) {
-        Timber.d(
-            "Delete confirmation requested: id=%d",
-            court.id
-        )
-
+    fun showDeleteConfirmation(court: PadelCourt) {
         AlertDialog.Builder(this)
             .setTitle("Delete Court")
-            .setMessage(
-                "Are you sure you want to delete '${court.name}'?"
-            )
+            .setMessage("Are you sure you want to delete '${court.name}'?")
             .setPositiveButton("Delete") { _, _ ->
-                deleteCourt(court)
+                presenter.doDeleteCourt(court.id)
             }
             .setNegativeButton("Cancel") { _, _ ->
-                Timber.d(
-                    "Court deletion cancelled: id=%d",
-                    court.id
-                )
+                presenter.doCancelDelete(court.id)
             }
             .show()
     }
 
-    private fun deleteCourt(court: PadelCourt) {
-        val deleted = AppData.courts.delete(court.id)
-
-        if (deleted) {
-            Timber.i(
-                "Court deleted: id=%d",
-                court.id
-            )
-        } else {
-            Timber.w(
-                "Court deletion failed: id=%d",
-                court.id
-            )
-        }
-
-        displayCourts()
+    fun closeScreen() {
+        finish()
     }
 }

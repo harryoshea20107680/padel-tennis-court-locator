@@ -1,4 +1,4 @@
-package org.setu.padelcourtlocator
+package org.setu.padelcourtlocator.views.courtlist
 
 import org.setu.padelcourtlocator.models.PadelCourt
 

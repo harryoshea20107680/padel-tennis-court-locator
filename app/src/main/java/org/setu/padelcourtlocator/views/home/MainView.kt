@@ -1,5 +1,9 @@
-package org.setu.padelcourtlocator
+package org.setu.padelcourtlocator.views.home
 
+import org.setu.padelcourtlocator.R
+import org.setu.padelcourtlocator.views.court.CourtView
+import org.setu.padelcourtlocator.views.courtlist.CourtListView
+import org.setu.padelcourtlocator.views.maplist.MapListView
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
@@ -8,24 +12,17 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import android.content.pm.ApplicationInfo
 import timber.log.Timber
 
 
-class MainActivity : AppCompatActivity() {
+class MainView : AppCompatActivity() {
+
+    private lateinit var presenter: MainPresenter
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Initialise Timber
-        if (
-            (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0 &&
-            Timber.forest().isEmpty()
-        ) {
-            Timber.plant(Timber.DebugTree())
-        }
-
-        Timber.d("MainActivity created")
+        Timber.d("MainView created")
 
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
@@ -47,25 +44,21 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
+        presenter = MainPresenter(this)
+
         findViewById<Button>(R.id.addCourtButton)
             .setOnClickListener {
-                startActivity(
-                    Intent(this, AddCourtActivity::class.java)
-                )
+                presenter.doAddCourt()
             }
 
         findViewById<Button>(R.id.viewCourtsButton)
             .setOnClickListener {
-                startActivity(
-                    Intent(this, ViewCourtsActivity::class.java)
-                )
+                presenter.doViewCourts()
             }
 
         findViewById<Button>(R.id.viewMapButton)
             .setOnClickListener {
-                startActivity(
-                    Intent(this, MapListActivity::class.java)
-                )
+                presenter.doViewMap()
             }
 
     }
@@ -73,8 +66,22 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
 
-        val count = AppData.courts.findAll().size
+        presenter.doRefreshCourtCount()
+    }
+
+    fun showCourtCount(count: Int) {
         findViewById<TextView>(R.id.courtCountText).text =
             "Courts added: $count"
+    }
+    fun navigateToAddCourt() {
+        startActivity(Intent(this, CourtView::class.java))
+    }
+
+    fun navigateToCourtList() {
+        startActivity(Intent(this, CourtListView::class.java))
+    }
+
+    fun navigateToMap() {
+        startActivity(Intent(this, MapListView::class.java))
     }
 }
